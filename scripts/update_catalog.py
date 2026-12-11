@@ -3,7 +3,7 @@ key=os.environ["KINOPOISK_API_KEY"].strip()
 if not key: raise SystemExit("Missing API secret")
 items={}
 for kind in ("FILM","TV_SERIES"):
-    for page in range(1,4):
+    for page in range(1,26):
         url=f"https://kinopoiskapiunofficial.tech/api/v2.2/films?order=NUM_VOTE&type={kind}&page={page}"
         req=urllib.request.Request(url,headers={"X-API-KEY":key,"Accept":"application/json"})
         try:
@@ -12,6 +12,7 @@ for kind in ("FILM","TV_SERIES"):
         except urllib.error.HTTPError as e:
             print(f"Catalog request failed: HTTP {e.code}; type={kind}; page={page}", flush=True)
             raise SystemExit(1)
+        if not data.get("items"): break
         for x in data.get("items",[]):
             name=x.get("nameRu") or x.get("nameOriginal") or x.get("nameEn")
             if not name or not x.get("kinopoiskId"): continue
