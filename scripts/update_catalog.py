@@ -1,13 +1,17 @@
-import json, os, urllib.request, pathlib, datetime
-key=os.environ["KINOPOISK_API_KEY"]
+import json, os, urllib.request, urllib.error, pathlib, datetime
+key=os.environ["KINOPOISK_API_KEY"].strip()
 if not key: raise SystemExit("Missing API secret")
 items={}
 for kind in ("FILM","TV_SERIES"):
     for page in range(1,4):
-        url=f"https://kinopoiskapiunofficial.tech/api/v2.2/films?order=POPULARITY&type={kind}&page={page}"
+        url=f"https://kinopoiskapiunofficial.tech/api/v2.2/films?order=NUM_VOTE&type={kind}&page={page}"
         req=urllib.request.Request(url,headers={"X-API-KEY":key,"Accept":"application/json"})
-        with urllib.request.urlopen(req,timeout=30) as r:
-            data=json.load(r)
+        try:
+            with urllib.request.urlopen(req,timeout=30) as r:
+                data=json.load(r)
+        except urllib.error.HTTPError as e:
+            print(f"Catalog request failed: HTTP {e.code}; type={kind}; page={page}", flush=True)
+            raise SystemExit(1)
         for x in data.get("items",[]):
             name=x.get("nameRu") or x.get("nameOriginal") or x.get("nameEn")
             if not name or not x.get("kinopoiskId"): continue
